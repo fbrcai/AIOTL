@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI on the Lot 2026 — Creator Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8192C;
+    --gold: #C9A84C;
+    --white: #F5F0E8;
+    --off-white: #D9D0C0;
+    --black: #080808;
+    --dark: #0E0C0A;
+    --mid: #1A1612;
+    --film: #12100E;
+    --mono: 'DM Mono', monospace;
+    --display: 'Bebas Neue', sans-serif;
+    --body: 'Barlow Condensed', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--body);
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* FILM GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+  }
+
+  /* SCANLINES */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9998;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 80px 24px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 30%, rgba(232,25,44,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 80% 70%, rgba(201,168,76,0.06) 0%, transparent 50%),
+      linear-gradient(180deg, #0A0806 0%, #080808 100%);
+  }
+
+  /* Animated crosshair rings */
+  .rings {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(232,25,44,0.15);
+    animation: pulse-ring 4s ease-out infinite;
+  }
+  .ring:nth-child(1) { width: 300px; height: 300px; animation-delay: 0s; }
+  .ring:nth-child(2) { width: 500px; height: 500px; animation-delay: 0.8s; }
+  .ring:nth-child(3) { width: 700px; height: 700px; animation-delay: 1.6s; }
+  .ring:nth-child(4) { width: 900px; height: 900px; animation-delay: 2.4s; }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.95); opacity: 0.6; }
+    50% { opacity: 0.2; }
+    100% { transform: scale(1.05); opacity: 0; }
+  }
+
+  /* Ticker tape top */
+  .ticker-wrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: var(--red);
+    overflow: hidden;
+    height: 28px;
+    display: flex;
+    align-items: center;
+  }
+  .ticker {
+    display: flex;
+    animation: ticker 25s linear infinite;
+    white-space: nowrap;
+  }
+  .ticker span {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--white);
+    padding: 0 32px;
+    text-transform: uppercase;
+    opacity: 0.9;
+  }
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Countdown */
+  .countdown-bar {
+    position: relative;
+    z-index: 2;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: fadeInDown 0.8s ease both;
+  }
+  .countdown-bar::before {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--red);
+  }
+  .countdown-bar::after {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--red);
+  }
+  .blink {
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .hero-eyebrow {
+    position: relative;
+    z-index: 2;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    animation: fadeInDown 0.6s ease both;
+  }
+
+  .hero-title {
+    position: relative;
+    z-index: 2;
+    font-family: var(--display);
+    font-size: clamp(72px, 14vw, 180px);
+    line-height: 0.88;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    animation: fadeInUp 0.8s ease 0.2s both;
+  }
+  .hero-title .red { color: var(--red); }
+  .hero-title .outline {
+    -webkit-text-stroke: 1px rgba(245,240,232,0.3);
+    color: transparent;
+  }
+
+  .hero-sub {
+    position: relative;
+    z-index: 2;
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    color: var(--off-white);
+    margin-top: 24px;
+    text-transform: uppercase;
+    animation: fadeInUp 0.8s ease 0.4s both;
+  }
+
+  .hero-mission-text {
+    position: relative;
+    z-index: 2;
+    margin-top: 40px;
+    max-width: 560px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.55);
+    letter-spacing: 0.05em;
+    border-left: 2px solid var(--red);
+    padding-left: 20px;
+    text-align: left;
+    animation: fadeInUp 0.8s ease 0.6s both;
+  }
+
+  .hero-cta {
+    position: relative;
+    z-index: 2;
+    margin-top: 48px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeInUp 0.8s ease 0.8s both;
+  }
+
+  .btn-primary {
+    background: var(--red);
+    color: var(--white);
+    font-family: var(--body);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 16px 36px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s ease;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-primary:hover {
+    background: #FF1F35;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(232,25,44,0.4);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--white);
+    font-family: var(--body);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 15px 36px;
+    border: 1px solid rgba(245,240,232,0.25);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s ease;
+  }
+  .btn-secondary:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  /* SECTION BASE */
+  section {
+    position: relative;
+    padding: 100px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--red);
+  }
+
+  .section-title {
+    font-family: var(--display);
+    font-size: clamp(48px, 8vw, 96px);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    margin-bottom: 32px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(232,25,44,0.4), rgba(201,168,76,0.3), transparent);
+    margin: 0;
+  }
+
+  /* ── THE MISSION ── */
+  .mission-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 48px;
+  }
+  .mission-card {
+    background: var(--dark);
+    padding: 40px 36px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s ease;
+  }
+  .mission-card::before {
+    content: attr(data-num);
+    position: absolute;
+    top: -10px;
+    right: 20px;
+    font-family: var(--display);
+    font-size: 120px;
+    color: rgba(232,25,44,0.06);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .mission-card:hover { background: #141210; }
+  .mission-card:hover .card-icon { color: var(--red); }
+
+  .card-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: block;
+    transition: color 0.3s;
+    color: var(--gold);
+  }
+  .card-title {
+    font-family: var(--display);
+    font-size: 28px;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+    color: var(--white);
+  }
+  .card-body {
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(245,240,232,0.6);
+    letter-spacing: 0.03em;
+  }
+  .card-body strong { color: var(--off-white); font-weight: 600; }
+
+  /* ── BRIEF ── */
+  .brief-wrap {
+    background: var(--dark);
+    border: 1px solid rgba(232,25,44,0.2);
+    padding: 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .brief-wrap::before {
+    content: 'CLASSIFIED';
+    position: absolute;
+    top: 24px;
+    right: 32px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: rgba(232,25,44,0.3);
+  }
+  .brief-wrap::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--red), var(--gold), var(--red));
+  }
+
+  .brief-rule {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 24px;
+    align-items: start;
+    padding: 24px 0;
+    border-bottom: 1px solid rgba(245,240,232,0.06);
+  }
+  .brief-rule:last-child { border-bottom: none; }
+  .brief-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--red);
+    padding-top: 2px;
+  }
+  .brief-rule-title {
+    font-family: var(--body);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .brief-rule-body {
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(245,240,232,0.6);
+  }
+
+  /* ── REWARDS ── */
+  .reward-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 48px;
+    font-family: var(--mono);
+  }
+  .reward-table th {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    padding: 16px 24px;
+    text-align: left;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+  }
+  .reward-table td {
+    padding: 20px 24px;
+    font-size: 14px;
+    color: rgba(245,240,232,0.7);
+    border-bottom: 1px solid rgba(245,240,232,0.05);
+    line-height: 1.5;
+  }
+  .reward-table tr:hover td { background: rgba(232,25,44,0.04); color: var(--white); }
+  .reward-table .highlight { color: var(--red); font-weight: 400; }
+  .reward-table .tier-name { color: var(--white); font-size: 15px; }
+
+  /* ── TIMELINE ── */
+  .timeline {
+    position: relative;
+    margin-top: 56px;
+    padding-left: 32px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: linear-gradient(180deg, var(--red), var(--gold), transparent);
+  }
+  .timeline-item {
+    position: relative;
+    padding: 0 0 48px 48px;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 8px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 16px rgba(232,25,44,0.6);
+  }
+  .timeline-date {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .timeline-event {
+    font-family: var(--display);
+    font-size: 28px;
+    letter-spacing: 0.04em;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .timeline-detail {
+    font-size: 14px;
+    font-weight: 300;
+    color: rgba(245,240,232,0.5);
+    line-height: 1.6;
+  }
+
+  /* ── SPECS ── */
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 48px;
+  }
+  .spec-box {
+    background: var(--dark);
+    padding: 32px 28px;
+    position: relative;
+  }
+  .spec-box::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .spec-box:hover::after { transform: scaleX(1); }
+  .spec-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .spec-value {
+    font-family: var(--display);
+    font-size: 36px;
+    color: var(--white);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .spec-note {
+    font-size: 13px;
+    color: rgba(245,240,232,0.45);
+    line-height: 1.5;
+  }
+
+  /* ── HASHTAG BLOCK ── */
+  .hashtag-block {
+    text-align: center;
+    padding: 80px 24px;
+    background: var(--dark);
+    position: relative;
+    overflow: hidden;
+  }
+  .hashtag-block::before {
+    content: '#AIONTHELOT';
+    position: absolute;
+    font-family: var(--display);
+    font-size: 200px;
+    color: rgba(232,25,44,0.04);
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .hashtag {
+    font-family: var(--display);
+    font-size: clamp(48px, 10vw, 120px);
+    letter-spacing: 0.04em;
+    color: var(--white);
+    position: relative;
+    z-index: 1;
+    line-height: 1;
+  }
+  .hashtag span { color: var(--red); }
+  .hashtag-sub {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.4em;
+    color: rgba(245,240,232,0.4);
+    text-transform: uppercase;
+    margin-top: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── ASSET KIT ── */
+  .asset-list {
+    list-style: none;
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .asset-item {
+    background: var(--dark);
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+  .asset-item:hover { background: #141210; }
+  .asset-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(232,25,44,0.1);
+    border: 1px solid rgba(232,25,44,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .asset-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    color: var(--white);
+  }
+  .asset-desc {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(245,240,232,0.4);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--film);
+    border-top: 1px solid rgba(245,240,232,0.06);
+    padding: 48px 24px;
+    text-align: center;
+  }
+  .footer-logo {
+    font-family: var(--display);
+    font-size: 32px;
+    letter-spacing: 0.1em;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .footer-tagline {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: rgba(245,240,232,0.3);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+  .footer-self-destruct {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(232,25,44,0.5);
+    letter-spacing: 0.1em;
+    font-style: italic;
+  }
+
+  /* UTILITIES */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .redline {
+    display: inline-block;
+    color: var(--red);
+  }
+  .goldline { color: var(--gold); }
+
+  /* Full-bleed wrapper */
+  .full-bleed {
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  @media (max-width: 768px) {
+    .mission-grid { grid-template-columns: 1fr; }
+    .specs-grid { grid-template-columns: 1fr 1fr; }
+    .asset-list { grid-template-columns: 1fr; }
+    .brief-wrap { padding: 32px 24px; }
+  }
+  @media (max-width: 500px) {
+    .specs-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span>MISSION ACTIVE</span>
+    <span>▸</span>
+    <span>YOUR MISSION: CREATE · SHARE · EARN</span>
+    <span>▸</span>
+    <span>AI ON THE LOT 2026 · CULVER CITY, CA</span>
+    <span>▸</span>
+    <span>DREAM BIG. ACHIEVE THE IMPOSSIBLE.</span>
+    <span>▸</span>
+    <span>MISSION ACTIVE</span>
+    <span>▸</span>
+    <span>YOUR MISSION: CREATE · SHARE · EARN</span>
+    <span>▸</span>
+    <span>AI ON THE LOT 2026 · CULVER CITY, CA</span>
+    <span>▸</span>
+    <span>DREAM BIG. ACHIEVE THE IMPOSSIBLE.</span>
+    <span>▸</span>
+  </div>
+</div>
+
+<!-- ══ HERO ══ -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="rings">
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+  </div>
+
+  <div class="countdown-bar">
+    <span class="blink">●</span>
+    MISSION BRIEFING — CREATOR KIT 2026
+    <span class="blink">●</span>
+  </div>
+
+  <div class="hero-eyebrow">AI on the Lot · Official Creator Program</div>
+
+  <h1 class="hero-title">
+    YOUR<br>
+    <span class="red">MISSION</span><br>
+    <span class="outline">ACCEPTED</span>
+  </h1>
+
+  <p class="hero-sub">Create. Share. Get Paid.</p>
+
+  <p class="hero-mission-text">
+    Good morning, Agent.<br><br>
+    Your mission, should you choose to accept it: create a 30-second cinematic video in the spirit of AI on the Lot 2026 — bold, high-stakes, impossible. Post it. Earn cash for every ticket your video sells.<br><br>
+    This kit contains everything you need to make the impossible look easy.
+  </p>
+
+  <div class="hero-cta">
+    <a href="#brief" class="btn-primary">↓ Get the Brief</a>
+    <a href="#affiliate" class="btn-secondary">→ Join as Affiliate</a>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ THE OPPORTUNITY ══ -->
+<section>
+  <div class="section-label">The Opportunity</div>
+  <h2 class="section-title">WHY<br><span class="redline">THIS</span><br>MATTERS</h2>
+
+  <div class="mission-grid">
+    <div class="mission-card" data-num="01">
+      <span class="card-icon">🎬</span>
+      <div class="card-title">GET FEATURED</div>
+      <p class="card-body">The best spots run on the <strong>main stage screens</strong> at AI on the Lot. Thousands of attendees — creators, technologists, execs — will see your work.</p>
+    </div>
+    <div class="mission-card" data-num="02">
+      <span class="card-icon">💸</span>
+      <div class="card-title">EARN CASH</div>
+      <p class="card-body">Get a <strong>custom tracking link</strong>. Every ticket sold through your link puts real money in your pocket — no cap, no gimmicks.</p>
+    </div>
+    <div class="mission-card" data-num="03">
+      <span class="card-icon">📡</span>
+      <div class="card-title">GO EVERYWHERE</div>
+      <p class="card-body">Post on <strong>any platform</strong> — TikTok, Instagram, YouTube, X, LinkedIn. The campaign is platform-agnostic and built for native sharing.</p>
+    </div>
+    <div class="mission-card" data-num="04">
+      <span class="card-icon">🏆</span>
+      <div class="card-title">WIN THE ROOM</div>
+      <p class="card-body">Top creators get featured in <strong>post-event highlight reels</strong> and across AI on the Lot's official channels. This is a portfolio piece, not just content.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ THE BRIEF ══ -->
+<section id="brief">
+  <div class="section-label">The Creative Brief</div>
+  <h2 class="section-title">THE<br><span class="redline">BRIEF</span></h2>
+
+  <div class="brief-wrap">
+    <div class="brief-rule">
+      <div class="brief-num">01</div>
+      <div>
+        <div class="brief-rule-title">Format</div>
+        <p class="brief-rule-body">30 seconds. Vertical (9:16) or horizontal (16:9) — both accepted. Under 500MB file size. MP4 or MOV.</p>
+      </div>
+    </div>
+    <div class="brief-rule">
+      <div class="brief-num">02</div>
+      <div>
+        <div class="brief-rule-title">The Concept</div>
+        <p class="brief-rule-body">You are the agent. Your video is a cinematic arrival sequence — an impossible journey that ends with you (or your subject) arriving at AI on the Lot. Think: skydiving over LA, weaving through Culver City streets, backstage chaos — then: the stage. The spotlight. The moment. AI-generated visuals, live action, animation — anything goes.</p>
+      </div>
+    </div>
+    <div class="brief-rule">
+      <div class="brief-num">03</div>
+      <div>
+        <div class="brief-rule-title">Required Elements</div>
+        <p class="brief-rule-body">Must include the text or voiceover: <em>"AI on the Lot 2026."</em> Must end on a reveal moment — stage, spotlight, or arrival. Must use the hashtag <strong>#AIOnTheLot</strong> in your caption.</p>
+      </div>
+    </div>
+    <div class="brief-rule">
+      <div class="brief-num">04</div>
+      <div>
+        <div class="brief-rule-title">Tone</div>
+        <p class="brief-rule-body">Bold. Cinematic. Playful but high-stakes. Think Mission: Impossible opening sequence — not a corporate explainer. Fast cuts, kinetic energy, dramatic reveals. Make it feel like a trailer for the future.</p>
+      </div>
+    </div>
+    <div class="brief-rule">
+      <div class="brief-num">05</div>
+      <div>
+        <div class="brief-rule-title">Tools</div>
+        <p class="brief-rule-body">Use anything. Generative AI video (Sora, Runway, Kling, Hailuo), live action footage, motion graphics, VFX, or hybrids. The whole point is to show what AI-native creators can do.</p>
+      </div>
+    </div>
+    <div class="brief-rule">
+      <div class="brief-num">06</div>
+      <div>
+        <div class="brief-rule-title">Disclosure</div>
+        <p class="brief-rule-body">Label AI-generated content clearly in your caption. AI on the Lot is committed to transparency — responsible disclosure is part of the brief.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ AFFILIATE PROGRAM ══ -->
+<section id="affiliate">
+  <div class="section-label">The Affiliate Program</div>
+  <h2 class="section-title">GET<br><span class="redline">PAID</span></h2>
+
+  <div class="specs-grid">
+    <div class="spec-box">
+      <div class="spec-label">Your Cut</div>
+      <div class="spec-value">CASH</div>
+      <div class="spec-note">Per ticket sold through your unique tracking link. No cap on earnings.</div>
+    </div>
+    <div class="spec-box">
+      <div class="spec-label">Tracking</div>
+      <div class="spec-value">LIVE</div>
+      <div class="spec-note">Real-time dashboard shows clicks, conversions, and earnings the moment they happen.</div>
+    </div>
+    <div class="spec-box">
+      <div class="spec-label">Platforms</div>
+      <div class="spec-value">ALL</div>
+      <div class="spec-note">One link works everywhere. TikTok, Instagram, YouTube, X, newsletters, bio links.</div>
+    </div>
+    <div class="spec-box">
+      <div class="spec-label">Payout</div>
+      <div class="spec-value">AUTO</div>
+      <div class="spec-note">Automated payout after the event. No invoicing required.</div>
+    </div>
+    <div class="spec-box">
+      <div class="spec-label">Eligibility</div>
+      <div class="spec-value">OPEN</div>
+      <div class="spec-note">Any creator, filmmaker, technologist, or fan. No follower minimum required.</div>
+    </div>
+    <div class="spec-box">
+      <div class="spec-label">Bonus</div>
+      <div class="spec-value">TOP 5</div>
+      <div class="spec-note">Top 5 earners get on-stage recognition at AI on the Lot and featured placement.</div>
+    </div>
+  </div>
+
+  <table class="reward-table">
+    <thead>
+      <tr>
+        <th>Tier</th>
+        <th>Tickets Sold</th>
+        <th>Bonus Reward</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="tier-name">Agent</td>
+        <td>1–5 tickets</td>
+        <td class="highlight">Cash commission + social shoutout</td>
+      </tr>
+      <tr>
+        <td class="tier-name">Field Operative</td>
+        <td>6–20 tickets</td>
+        <td class="highlight">Commission + featured on AI on the Lot socials</td>
+      </tr>
+      <tr>
+        <td class="tier-name">Senior Agent</td>
+        <td>21–50 tickets</td>
+        <td class="highlight">Commission + spot in post-event highlight reel</td>
+      </tr>
+      <tr>
+        <td class="tier-name">Director</td>
+        <td>51+ tickets</td>
+        <td class="highlight">Commission + on-stage recognition + VIP access</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ TIMELINE ══ -->
+<section>
+  <div class="section-label">Timeline</div>
+  <h2 class="section-title">THE<br><span class="redline">CLOCK</span><br>IS TICKING</h2>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-date">Now → Rolling</div>
+      <div class="timeline-event">SIGN UP & GET YOUR LINK</div>
+      <div class="timeline-detail">Register as an affiliate. Receive your custom tracking link and the asset kit within 24 hours.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">2–3 Weeks Out</div>
+      <div class="timeline-event">CREATE YOUR VIDEO</div>
+      <div class="timeline-detail">Film, generate, edit, and finalize your 30-second cinematic spot. Use the provided brand assets.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">2 Weeks Before Event</div>
+      <div class="timeline-event">SUBMISSION DEADLINE</div>
+      <div class="timeline-detail">Submit your video for consideration to be featured on stage. Late entries still earn affiliate commissions.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">Event Day</div>
+      <div class="timeline-event">AI ON THE LOT 2026</div>
+      <div class="timeline-detail">Selected videos play on the main stage. Top sellers announced. The impossible becomes real.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">Post-Event</div>
+      <div class="timeline-event">GET PAID</div>
+      <div class="timeline-detail">Commissions processed. Highlight reels distributed. Your work lives on in the archive.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ ASSET KIT ══ -->
+<section>
+  <div class="section-label">What's In the Kit</div>
+  <h2 class="section-title">YOUR<br><span class="redline">ASSETS</span></h2>
+  <p style="font-size:16px;color:rgba(245,240,232,0.6);max-width:540px;line-height:1.7;margin-bottom:0;">
+    Registered affiliates receive immediate access to the official brand asset package. Everything you need, nothing you don't.
+  </p>
+
+  <ul class="asset-list">
+    <li class="asset-item">
+      <div class="asset-icon">🔴</div>
+      <div>
+        <div class="asset-name">Logo Files</div>
+        <div class="asset-desc">PNG, SVG — light & dark variants, transparent BG</div>
+      </div>
+    </li>
+    <li class="asset-item">
+      <div class="asset-icon">🎨</div>
+      <div>
+        <div class="asset-name">Brand Colors & Typography</div>
+        <div class="asset-desc">Hex codes, font guide, usage examples</div>
+      </div>
+    </li>
+    <li class="asset-item">
+      <div class="asset-icon">📐</div>
+      <div>
+        <div class="asset-name">Text Lock-up Templates</div>
+        <div class="asset-desc">Lower-thirds, end cards — Premiere & After Effects</div>
+      </div>
+    </li>
+    <li class="asset-item">
+      <div class="asset-icon">📋</div>
+      <div>
+        <div class="asset-name">Creative Brief PDF</div>
+        <div class="asset-desc">Printable version of this briefing document</div>
+      </div>
+    </li>
+    <li class="asset-item">
+      <div class="asset-icon">🔗</div>
+      <div>
+        <div class="asset-name">Affiliate Dashboard Access</div>
+        <div class="asset-desc">Custom link, real-time tracking, earnings view</div>
+      </div>
+    </li>
+    <li class="asset-item">
+      <div class="asset-icon">💬</div>
+      <div>
+        <div class="asset-name">Caption Copy Templates</div>
+        <div class="asset-desc">Platform-ready captions with hashtags, CTAs</div>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ HASHTAG ══ -->
+<section class="full-bleed hashtag-block">
+  <div class="hashtag"><span>#</span>AIONTHELOT</div>
+  <div class="hashtag-sub">Use this tag on every post · All platforms · Always</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ FINAL CTA ══ -->
+<section style="text-align:center;padding:100px 24px;">
+  <div class="section-label" style="justify-content:center;">The Final Directive</div>
+  <h2 class="section-title" style="font-size:clamp(56px,12vw,140px);">
+    ACCEPT<br>THE<br><span class="redline">MISSION</span>
+  </h2>
+  <p style="font-family:var(--mono);font-size:13px;color:rgba(245,240,232,0.5);letter-spacing:0.08em;max-width:440px;margin:0 auto 48px;line-height:1.8;">
+    AI on the Lot isn't just a conference. It's a live-action proof-of-concept for the future of storytelling. Your video is part of that proof.
+  </p>
+  <div class="hero-cta" style="animation:none;">
+    <a href="#" class="btn-primary">↗ Register as Affiliate</a>
+    <a href="#brief" class="btn-secondary">← Re-read the Brief</a>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-logo">AI ON THE LOT</div>
+  <div class="footer-tagline">Culver City, CA · 2026 · Dream Big. Achieve the Impossible.</div>
+  <p class="footer-self-destruct">This message will self-destruct after the lights come up.</p>
+</footer>
+
+<script>
+  // Animate sections on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('section').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+    observer.observe(el);
+  });
+
+  document.querySelectorAll('.hashtag-block').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+    observer.observe(el);
+  });
+
+  // Live countdown (placeholder — replace event date)
+  function updateCountdown() {
+    const event = new Date('2026-06-01T09:00:00');
+    const now = new Date();
+    const diff = event - now;
+    if (diff <= 0) return;
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    const bar = document.querySelector('.countdown-bar');
+    if (bar) {
+      bar.innerHTML = `<span class="blink">●</span> T-MINUS ${d}D ${h}H ${m}M ${s}S · CREATOR KIT 2026 <span class="blink">●</span>`;
+    }
+  }
+  setInterval(updateCountdown, 1000);
+  updateCountdown();
+</script>
+</body>
+</html>
